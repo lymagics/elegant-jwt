@@ -6,6 +6,7 @@ from uuid import uuid4
 from plum import dispatch
 
 from elegant_jwt.clock import Clock, SystemClock
+from elegant_jwt.overloads import Overloads
 from elegant_jwt.signature import Signature, StrictSignature
 
 if TYPE_CHECKING:
@@ -43,6 +44,7 @@ class ExpiringClaims(Claims):
     def __init__(self, origin: Claims, lifetime: int):
         self.__init__(origin, lifetime, SystemClock())
 
+    @Overloads
     @dispatch
     def __init__(self, origin: Claims, lifetime: int, clock: Clock):
         self.origin = origin
@@ -61,6 +63,7 @@ class NotBeforeClaims(Claims):
     def __init__(self, origin: Claims, delay: int):
         self.__init__(origin, delay, SystemClock())
 
+    @Overloads
     @dispatch
     def __init__(self, origin: Claims, delay: int, clock: Clock):
         self.origin = origin
@@ -79,6 +82,7 @@ class IssuedClaims(Claims):
     def __init__(self, origin: Claims, issuer: str):
         self.__init__(origin, issuer, SystemClock())
 
+    @Overloads
     @dispatch
     def __init__(self, origin: Claims, issuer: str, clock: Clock):
         self.origin = origin
@@ -101,6 +105,7 @@ class JtiClaims(Claims):
     def __init__(self, origin: Claims):
         self.__init__(origin, str(uuid4()))
 
+    @Overloads
     @dispatch
     def __init__(self, origin: Claims, identity: str):
         self.origin = origin

@@ -259,3 +259,40 @@ def test_refuses_to_sign_an_identity_that_is_not_a_string():
         raises(Exception, "The claims could not be signed"),
         "Claims must refuse a numeric identity, since no token can read it back",
     )
+
+
+def test_adds_expiration_from_origin_lifetime_and_clock_passed_by_keyword():
+    assert_that(
+        ExpiringClaims(
+            origin=JwtClaims({"sub": "kw-exp"}), lifetime=45, clock=FakeClock(9955)
+        ).json(),
+        has_entry("exp", 10000),
+        "Expiring claims must add expiration from origin, lifetime and clock "
+        "passed by keyword",
+    )
+
+
+def test_accepts_not_before_arguments_by_keyword():
+    assert_that(
+        NotBeforeClaims(
+            origin=JwtClaims({}), delay=-7, clock=FakeClock(2_147_483_647)
+        ).json(),
+        has_entry("nbf", 2_147_483_640),
+        "Not-before claims must accept origin, delay and clock passed by keyword",
+    )
+
+
+def test_adds_issuer_from_origin_and_issuer_passed_by_keyword():
+    assert_that(
+        IssuedClaims(origin=JwtClaims({"sub": "kw-iss"}), issuer="ünïcode-iss").json(),
+        has_entry("iss", "ünïcode-iss"),
+        "Issued claims must add the issuer from origin and issuer passed by keyword",
+    )
+
+
+def test_accepts_identity_arguments_by_keyword():
+    assert_that(
+        JtiClaims(origin=JwtClaims({"sub": "kw-jti"}), identity="").json(),
+        equal_to({"sub": "kw-jti", "jti": ""}),
+        "Jti claims must accept origin and identity passed by keyword",
+    )

@@ -6,6 +6,7 @@ from plum import dispatch
 
 from elegant_jwt.claims import Claims, JwtClaims
 from elegant_jwt.clock import Clock, SystemClock
+from elegant_jwt.overloads import Overloads
 from elegant_jwt.signature import Signature
 
 
@@ -32,6 +33,7 @@ class JwtToken(Token):
     def __init__(self, raw: str, signature: Signature):
         self.__init__(raw, signature, SystemClock())
 
+    @Overloads
     @dispatch
     def __init__(self, raw: str, signature: Signature, clock: Clock):
         self.raw = raw
