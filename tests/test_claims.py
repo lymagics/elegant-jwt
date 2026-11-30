@@ -107,10 +107,10 @@ def test_builds_expiring_token_through_signature():
 
 
 # TODO: Bug: a token built from claims ignores the clock of those claims,
-# see PR_URL
+# see https://github.com/lymagics/elegant-jwt/pull/117
 @pytest.mark.skip(
     reason="Bug: a token built from claims ignores the clock of those claims, "
-    "see PR_URL"
+    "see https://github.com/lymagics/elegant-jwt/pull/117"
 )
 def test_builds_token_that_judges_validity_by_its_own_clock():
     assert_that(
