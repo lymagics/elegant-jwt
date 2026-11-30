@@ -263,10 +263,11 @@ def test_refuses_to_sign_an_identity_that_is_not_a_string():
     )
 
 
-# TODO: Bug: a non-string audience is signed but can never be read back, see PR_URL
+# TODO: Bug: a non-string audience is signed but can never be read back,
+# see https://github.com/lymagics/elegant-jwt/pull/116
 @pytest.mark.skip(
     reason="Bug: a non-string audience is signed but can never be read back, "
-    "see PR_URL"
+    "see https://github.com/lymagics/elegant-jwt/pull/116"
 )
 @pytest.mark.parametrize("audience", [404, ["harbor-desk", 7]])
 def test_refuses_to_sign_an_audience_that_is_not_a_string(audience: object):
