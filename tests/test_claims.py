@@ -1,3 +1,4 @@
+import pytest
 from hamcrest import (
     assert_that,
     calling,
@@ -102,6 +103,23 @@ def test_builds_expiring_token_through_signature():
         .value(),
         equal_to("aaa.bbb.ccc"),
         "Expiring claims must still build a token through the signature",
+    )
+
+
+# TODO: Bug: a token built from claims ignores the clock of those claims,
+# see https://github.com/lymagics/elegant-jwt/pull/117
+@pytest.mark.skip(
+    reason="Bug: a token built from claims ignores the clock of those claims, "
+    "see https://github.com/lymagics/elegant-jwt/pull/117"
+)
+def test_builds_token_that_judges_validity_by_its_own_clock():
+    assert_that(
+        ExpiringClaims(JwtClaims({"sub": "tide-77"}), 77, FakeClock(1500))
+        .token(Hs256("brackish-secret-that-ebbs-past-thirty-two-bytes"))
+        .validity(),
+        equal_to(77),
+        "A token built from expiring claims must count its validity "
+        "by the clock of those claims, not by real time",
     )
 
 
