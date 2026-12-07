@@ -1,3 +1,4 @@
+import pytest
 from hamcrest import (
     assert_that,
     calling,
@@ -251,6 +252,22 @@ def test_refuses_claims_whose_not_before_moment_is_written_as_boolean():
         ),
         raises(Exception, "not-before claim is not a number"),
         "Token must refuse claims whose nbf moment is a boolean",
+    )
+
+
+@pytest.mark.parametrize("issued", ["last-tuesday-at-noon", "1712345678", True])
+def test_refuses_claims_whose_issued_at_moment_is_not_a_number(issued: object):
+    signature = Hs256("almanac-secret-that-wanders-past-thirty-two-bytes")
+    assert_that(
+        calling(
+            JwtToken(
+                signature.encoded({"sub": "5150", "iat": issued}),
+                signature,
+                FakeClock(1812345678),
+            ).claims
+        ),
+        raises(Exception),
+        "Token must refuse claims whose issued-at moment is not a number",
     )
 
 
