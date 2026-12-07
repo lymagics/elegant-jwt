@@ -12,6 +12,7 @@ from hamcrest import (
 )
 
 from elegant_jwt import (
+    AudienceSignature,
     ExpiringClaims,
     Hs256,
     IssuedClaims,
@@ -275,6 +276,20 @@ def test_refuses_to_sign_an_identity_that_is_not_a_string():
         ),
         raises(Exception, "The claims could not be signed"),
         "Claims must refuse a numeric identity, since no token can read it back",
+    )
+
+
+@pytest.mark.parametrize("audience", [404, ["harbor-desk", 7]])
+def test_refuses_to_sign_an_audience_that_is_not_a_string(audience: object):
+    assert_that(
+        calling(JwtClaims({"aud": audience}).token).with_args(
+            AudienceSignature(
+                Hs256("harbor-secret-that-drifts-past-thirty-two-bytes"),
+                "harbor-desk",
+            )
+        ),
+        raises(Exception, "The claims could not be signed"),
+        "Claims must refuse to sign an audience that is not a string",
     )
 
 
