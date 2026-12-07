@@ -105,6 +105,16 @@ def test_builds_expiring_token_through_signature():
     )
 
 
+def test_builds_token_that_judges_validity_by_its_own_clock():
+    assert_that(
+        ExpiringClaims(JwtClaims({"sub": "tide-77"}), 77, FakeClock(1500))
+        .token(Hs256("brackish-secret-that-ebbs-past-thirty-two-bytes"))
+        .validity(),
+        equal_to(77),
+        "Claims must build a token that judges its validity by their own clock",
+    )
+
+
 def test_adds_issue_claims_on_top_of_origin():
     assert_that(
         IssuedClaims(JwtClaims({"sub": "306"}), "acme", FakeClock(81000)).json(),
