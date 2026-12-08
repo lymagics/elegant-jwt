@@ -279,12 +279,6 @@ def test_refuses_to_sign_an_identity_that_is_not_a_string():
     )
 
 
-# TODO: Bug: a non-string audience is signed but can never be read back,
-# see https://github.com/lymagics/elegant-jwt/pull/116
-@pytest.mark.skip(
-    reason="Bug: a non-string audience is signed but can never be read back, "
-    "see https://github.com/lymagics/elegant-jwt/pull/116"
-)
 @pytest.mark.parametrize("audience", [404, ["harbor-desk", 7]])
 def test_refuses_to_sign_an_audience_that_is_not_a_string(audience: object):
     assert_that(
@@ -296,6 +290,20 @@ def test_refuses_to_sign_an_audience_that_is_not_a_string(audience: object):
         ),
         raises(Exception, "The claims could not be signed"),
         "Claims must refuse to sign an audience that is not a string",
+    )
+
+
+@pytest.mark.parametrize("audience", ["harbor-desk", ["harbor-desk", "weather"]])
+def test_signs_a_string_or_string_list_audience(audience: object):
+    signature = AudienceSignature(
+        Hs256("harbor-secret-that-drifts-past-thirty-two-bytes"), "harbor-desk"
+    )
+    claims = JwtClaims({"aud": audience}).token(signature).claims()
+
+    assert_that(
+        claims.json(),
+        has_entry("aud", audience),
+        "Claims must allow an audience string or a list of audience strings",
     )
 
 
