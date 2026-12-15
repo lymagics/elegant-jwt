@@ -46,6 +46,10 @@ class JwtToken(Token):
             raise Exception("The access token has expired.")
         if "nbf" in payload and self._premature(payload):
             raise Exception("The access token is not valid before its nbf moment.")
+        if "iat" in payload:
+            self._moment(
+                payload["iat"], "The issued-at claim is not a number.", math.trunc
+            )
         return JwtClaims(payload)
 
     def expired(self) -> bool:
