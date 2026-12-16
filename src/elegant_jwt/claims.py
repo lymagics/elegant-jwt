@@ -24,14 +24,23 @@ class Claims(ABC):
 
 
 class JwtClaims(Claims):
+    @dispatch
     def __init__(self, payload: dict):
+        self.__init__(payload, SystemClock())
+
+    @Overloads
+    @dispatch
+    def __init__(self, payload: dict, clock: Clock):
         self.payload = payload
+        self.clock = clock
 
     def token(self, signature: Signature) -> "Token":
         from elegant_jwt.token import JwtToken
 
         try:
-            return JwtToken(StrictSignature(signature).encoded(self.json()), signature)
+            return JwtToken(
+                StrictSignature(signature).encoded(self.json()), signature, self.clock
+            )
         except Exception as cause:
             raise Exception("The claims could not be signed.") from cause
 
@@ -52,7 +61,7 @@ class ExpiringClaims(Claims):
         self.clock = clock
 
     def token(self, signature: Signature) -> "Token":
-        return JwtClaims(self.json()).token(signature)
+        return JwtClaims(self.json(), self.clock).token(signature)
 
     def json(self) -> dict:
         return {**self.origin.json(), "exp": self.clock.moment() + self.lifetime}
@@ -71,7 +80,7 @@ class NotBeforeClaims(Claims):
         self.clock = clock
 
     def token(self, signature: Signature) -> "Token":
-        return JwtClaims(self.json()).token(signature)
+        return JwtClaims(self.json(), self.clock).token(signature)
 
     def json(self) -> dict:
         return {**self.origin.json(), "nbf": self.clock.moment() + self.delay}
@@ -90,7 +99,7 @@ class IssuedClaims(Claims):
         self.clock = clock
 
     def token(self, signature: Signature) -> "Token":
-        return JwtClaims(self.json()).token(signature)
+        return JwtClaims(self.json(), self.clock).token(signature)
 
     def json(self) -> dict:
         return {
