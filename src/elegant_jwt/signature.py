@@ -96,6 +96,13 @@ class StrictSignature(Signature):
         for name in ("sub", "jti"):
             if name in payload and not isinstance(payload[name], str):
                 raise Exception(f"The {name} claim must be a string.")
+        if "aud" in payload:
+            audience = payload["aud"]
+            if not isinstance(audience, str) and not (
+                isinstance(audience, list)
+                and all(isinstance(item, str) for item in audience)
+            ):
+                raise Exception("The aud claim must be a string or a list of strings.")
         return self.origin.encoded(payload)
 
     def decoded(self, raw: str, options: dict) -> dict:
