@@ -107,12 +107,6 @@ def test_builds_expiring_token_through_signature():
     )
 
 
-# TODO: Bug: a token built from claims ignores the clock of those claims,
-# see https://github.com/lymagics/elegant-jwt/pull/117
-@pytest.mark.skip(
-    reason="Bug: a token built from claims ignores the clock of those claims, "
-    "see https://github.com/lymagics/elegant-jwt/pull/117"
-)
 def test_builds_token_that_judges_validity_by_its_own_clock():
     assert_that(
         ExpiringClaims(JwtClaims({"sub": "tide-77"}), 77, FakeClock(1500))
@@ -120,6 +114,16 @@ def test_builds_token_that_judges_validity_by_its_own_clock():
         .validity(),
         equal_to(77),
         "Claims must build a token that judges its validity by their own clock",
+    )
+
+
+def test_issued_claims_use_their_clock_for_token_validity():
+    assert_that(
+        IssuedClaims(JwtClaims({"exp": 8510}), "summit", FakeClock(8500))
+        .token(Hs256("summit-secret-that-reaches-thirty-two-bytes"))
+        .validity(),
+        equal_to(10),
+        "Issued claims must use their clock for token validity",
     )
 
 
@@ -174,6 +178,18 @@ def test_builds_not_before_token_through_signature():
         .value(),
         equal_to("h.p.s"),
         "Not-before claims must still build a token through the signature",
+    )
+
+
+def test_builds_token_that_refuses_early_access_by_its_own_clock():
+    assert_that(
+        calling(
+            NotBeforeClaims(JwtClaims({}), 300, FakeClock(1500))
+            .token(Hs256("harbor-secret-that-drifts-past-thirty-two-bytes"))
+            .claims
+        ),
+        raises(Exception, "The access token is not valid before its nbf moment"),
+        "Not-before claims must build a token that refuses early access by their clock",
     )
 
 
